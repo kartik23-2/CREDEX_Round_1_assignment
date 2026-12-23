@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { IntakeBox } from "@/components/intake-box";
 import { IntakeReviewBanner } from "@/components/intake-review-banner";
+import { ResultsDashboard } from "@/components/results-dashboard";
 import { WorkloadLineCard } from "@/components/workload-line-card";
 import { DEFAULT_WORKLOAD_LINES, WORKLOAD_PRESETS } from "@/data/presets";
 import { calculateWorkloadReport, type WorkloadCostReport } from "@/lib/cost-engine";
-import { createClientId, formatUsd } from "@/lib/format";
+import { createClientId } from "@/lib/format";
 import type { InferredFieldKey, IntakeExtractedLine } from "@/lib/schemas/intake";
 import { workloadLinesSchema, type WorkloadLine } from "@/lib/schemas/workload";
 import { loadWorkloadState, saveWorkloadState } from "@/lib/storage";
@@ -29,6 +30,7 @@ export function WorkloadForm() {
   const [report, setReport] = useState<WorkloadCostReport | null>(null);
 
   const manualSectionRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
 
   // Restore saved form state after hydration to avoid SSR/client mismatch
   useEffect(() => {
@@ -165,6 +167,9 @@ export function WorkloadForm() {
     }
     setValidationError(null);
     setReport(calculateWorkloadReport(parsed.data));
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const totalInferredCount = Object.values(inferredMap).reduce(
@@ -266,43 +271,9 @@ export function WorkloadForm() {
         </div>
       </div>
 
-      {/* Interim preview — replaced by full ResultsDashboard in the next sprint */}
       {report && (
-        <div
-          role="region"
-          aria-label="Cost breakdown preview"
-          className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface-elevated)] p-6"
-        >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)]">
-                Current / month
-              </p>
-              <p className="tabular-nums mt-1 font-mono text-2xl font-bold text-[var(--ink)]">
-                {formatUsd(report.currentMonthlyCost)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)]">
-                Optimised / month
-              </p>
-              <p className="tabular-nums mt-1 font-mono text-2xl font-bold text-[var(--accent)]">
-                {formatUsd(report.optimizedMonthlyCost)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)]">
-                Annual savings
-              </p>
-              <p className="tabular-nums mt-1 font-mono text-2xl font-bold text-[var(--accent)]">
-                {formatUsd(report.totalAnnualSavings)}
-              </p>
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-[var(--ink-muted)]">
-            Deterministic engine preview (verified prices as of {report.pricingLastVerified}). Full
-            per-line breakdown, lever waterfall chart, and top-3 model comparison arrive next.
-          </p>
+        <div ref={resultsRef} className="scroll-mt-6 pt-2">
+          <ResultsDashboard report={report} lines={lines} />
         </div>
       )}
     </div>
