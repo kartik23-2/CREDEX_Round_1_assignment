@@ -32,4 +32,4 @@ Engineers close calculators that hide numbers behind a signup wall. You get the 
 Only in the optional plain-English intake box to convert a rough description into editable form fields. Every inferred value is flagged with an amber **Inferred** badge and must be reviewed by you before calculating. All pricing math, quality tiers, and recommendations are 100% deterministic code — the tool works identically with AI turned off.
 
 ### 5. What is Meterline's 20% committed capacity discount?
-It is an assumed flat 20% committed-use discount applied *on top of* your optimized list-price bill — never on your unoptimized baseline. If your estimated savings are under \$50/month, we tell you honestly and offer a price-drop alert instead of pushing a sales call.
+It is an assumed flat 20% committed-use discount applied *on top of* your optimized list-price bill — never on your unoptimized baseline. If your estimated savings are under $50/month, we tell you honestly and offer a price-drop alert instead of pushing a sales call.
